@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="docker-compose.yml" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/Src/">
+    <Project Path="BidCapture.Api/BidCapture.Api.csproj" />
+    <Project Path="BidProducer.Api/BidProducer.Api.csproj" />
+    <Project Path="BidTracking.Api/BidTracking.Api.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="ThroughPut.StressTest/ThroughPut.StressTest.csproj" />
+  </Folder>
+</Solution>
