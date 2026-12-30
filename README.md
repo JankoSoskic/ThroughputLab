@@ -145,8 +145,6 @@ This list is intended to evolve as the project progresses and additional messagi
 
 # Phase 1 — Solution, Environment and Infrastructure Setup
 
-**Status: In Progress**
-
 The first phase focuses on establishing the development environment, organizing the solution structure, and preparing the infrastructure required to run and test a distributed .NET application locally.
 
 The objective is to create a repeatable environment in which multiple microservices and supporting infrastructure components can be independently built, deployed, executed, and tested.
@@ -159,12 +157,6 @@ The following development tools and technologies were installed and configured:
 - WSL2 — Linux environment integration for Docker.
 - .NET 10 SDK — Application development and compilation.
 - Visual Studio 2026 — Primary development environment.
-
-**Documentation material to be added:**
-- [ ] Docker installation screenshots.
-- [ ] WSL2 configuration.
-- [ ] .NET SDK installation and verification.
-- [ ] Visual Studio environment.
 
 ## 2. Solution Structure
 
@@ -185,73 +177,74 @@ Three independent .NET 10 ASP.NET Core Web API projects were created.
 
 Each project contains its own Dockerfile, defining the instructions required to build and publish the application into a Docker container.
 
-**Documentation material to be added:**
-- [ ] Solution Explorer screenshot.
-- [ ] Individual project structure.
-- [ ] Dockerfile examples.
-- [ ] Application build and publishing process.
-
 ## 3. Testing Projects (`test`)
 
-A separate testing directory was created to keep performance, unit, and integration testing independent from the application source projects.
-
-Three testing projects are planned:
+Separate testing projects were created to keep performance, unit, and infrastructure testing independent from application source projects.
 
 ### ThroughPut.StressTest
 
 A .NET 10 Console Application dedicated to performance and stress testing.
 
-The project uses the **NBomber** NuGet package to generate workloads against the running services and measure their performance.
+The project uses the **NBomber** NuGet package to generate workloads against running services and measure their performance.
 
 Primary responsibilities:
+
 - Generate configurable HTTP workloads.
 - Measure request throughput and latency.
 - Collect P50, P75, P90, and P99 measurements.
 - Identify performance degradation under increasing workloads.
 - Compare different application implementations.
 
-
-
 ### ThroughPut.UnitTest
 
 A dedicated project for testing individual application components and their functionality in isolation.
 
-**Technologies:**
-- xUnit — Unit testing framework.
-- Moq — Mocking dependencies and isolating components under test.
+**Technologies and NuGet packages:**
 
-**Primary responsibilities:**
+- `xunit.v3` — Unit testing framework.
+- `Moq` — Mocking dependencies and isolating components under test.
+
+Primary responsibilities:
+
 - Test business rules and validation.
 - Test individual services and components.
 - Test idempotency logic.
 - Test processing strategies and factory selection.
 - Verify expected behavior under different conditions.
 
-Unit tests should not depend on external infrastructure such as Kafka, SQL Server, or running HTTP services.
+Unit tests should not depend on external infrastructure such as Kafka, SQL Server, Redis, or running HTTP services.
 
-### ThroughPut.IntegrationTest
+### ThroughPut.InfrastructureTest
 
-A dedicated project for verifying communication and integration between application services and infrastructure.
+A dedicated project for verifying the integration and connectivity of external infrastructure components.
 
-**Technologies:**
-- xUnit — Integration testing framework.
-- HttpClient — Sending actual HTTP requests to running services.
-- Docker Compose — Providing the required infrastructure and application environment.
+**Technologies and NuGet packages:**
 
-**Primary responsibilities:**
-- Verify HTTP communication between services.
-- Test Kafka producer and consumer integration.
-- Verify database connectivity and persistence.
-- Test message delivery and processing.
-- Validate end-to-end bid processing.
+- `xunit.v3` — Testing framework.
+- `Testcontainers` — Docker container lifecycle management for infrastructure tests.
+- `Testcontainers.XunitV3` — Integration between Testcontainers and xUnit v3.
+- `Testcontainers.Kafka` — Provisioning real Kafka instances in Docker for testing.
 
-Integration tests will use real infrastructure components whenever the purpose is to verify their actual behavior. Mocking may be used selectively when isolating external dependencies is appropriate.
+Primary responsibilities:
 
-**Documentation material to be added:**
-- [ ] Testing project structure.
-- [ ] NBomber configuration examples.
-- [ ] Unit test examples.
-- [ ] Integration test examples.
+- Verify Kafka broker connectivity.
+- Test Kafka producer and consumer communication.
+- Verify message publishing and consumption.
+- Test infrastructure availability and failure scenarios.
+- Verify database and Redis connectivity as additional infrastructure components are introduced.
+- Validate application health checks against actual infrastructure dependencies.
+
+Infrastructure tests use real infrastructure components rather than mocks whenever the purpose is to verify actual connectivity and behavior.
+
+### Testing Strategy
+
+The testing responsibilities are separated into three categories:
+
+| Testing type | Purpose | Infrastructure |
+|---|---|---|
+| Unit testing | Validate isolated business logic and components. | Mocked dependencies |
+| Infrastructure testing | Validate external infrastructure connectivity and behavior. | Real Docker containers through Testcontainers |
+| Stress testing | Measure throughput, latency, and resource consumption. | Running application and infrastructure environment |
 
 ## 4. Infrastructure Configuration
 
@@ -273,36 +266,28 @@ Kafka was configured using KRaft mode, eliminating the need for a separate ZooKe
 An initial Kafka topic, `bid-events`, was created with three partitions.
 
 The local networking configuration allows:
+
 - Applications running on Windows to access mapped container ports.
 - Containers to communicate with one another through Docker Compose service names.
 - NBomber to generate requests against the locally hosted APIs.
-
-### Infrastructure documentation to be added
-
-- [ ] Docker Compose configuration.
-- [ ] Kafka listener configuration.
-- [ ] Kafka topic and partition configuration.
-- [ ] Container networking diagram.
-- [ ] Screenshots of running containers.
-- [ ] Kafka topic creation and verification.
 
 ## 5. Phase Completion Criteria
 
 Phase 1 will be considered complete when:
 
-- [ ] All development tools are installed and configured.
-- [ ] All source and testing projects are created.
-- [ ] Each application can be built and published independently.
-- [ ] Docker Compose can reliably orchestrate the environment.
-- [ ] Kafka is operational and accessible to the applications.
-- [ ] SQL Server is configured and accessible.
-- [ ] Unit testing infrastructure is established.
-- [ ] Integration testing infrastructure is established.
-- [ ] NBomber can execute repeatable performance tests against the running services.
+- All development tools are installed and configured.
+- All source and testing projects are created.
+- Each application can be built and published independently.
+- Docker Compose can reliably orchestrate the environment.
+- Kafka is operational and accessible to the applications.
+- SQL Server is configured and accessible.
+- Unit testing infrastructure is established.
+- Infrastructure testing infrastructure is established.
+- NBomber can execute repeatable performance tests against the running services.
 
-**Expected outcome:** A fully operational local development and testing environment, ready for implementing the bidding domain and beginning controlled performance experiments.
+**Expected outcome:**
 
----
+A fully operational local development and testing environment, ready for implementing the bidding domain and beginning controlled performance experiments.
 
 *ThroughputLab — Experimental Distributed Systems Performance Research*
 

@@ -10,5 +10,7 @@
   </Folder>
   <Folder Name="/Tests/">
     <Project Path="ThroughPut.StressTest/ThroughPut.StressTest.csproj" />
+    <Project Path="ThroughtPut.InfrastructureTest/ThroughtPut.InfrastructureTest.csproj" Id="1e48ad12-d462-4308-aed0-34c4eeffe309" />
+    <Project Path="ThroughtPut.UnitTest/ThroughtPut.UnitTest.csproj" Id="74fcd5c0-a160-47a3-b20d-67bb413ec945" />
   </Folder>
 </Solution>
